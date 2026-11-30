@@ -7,7 +7,7 @@ Usage (from this repo folder, on the PC that has C:/Users/filip/.nas_password):
 
 It finds the folder the live site is served from by looking for the current splash index.html (by its text)
 under /Volume1, and inside running containers if it is not on a mounted folder. Before copying it saves
-index.html as index.html.bak-<date>. Copies: index.html, voice-satellite.html, img/ (all files under splash/).
+index.html as index.html.bak-<date>. Copies: index.html, the project pages (voice-satellite.html, mushio.html), img/ and files/ (all files under splash/).
 """
 import os, sys, time, shlex, paramiko
 
@@ -84,5 +84,5 @@ for kind, d in targets:
         rc, _, err = run("docker cp %s/. %s:%s" % (tmp, name, shlex.quote(d)))
         print(("  ok  " if rc == 0 else "  FAIL ") + "%s:%s %s" % (name, d, err.strip()))
         run("rm -rf %s" % shlex.quote(tmp))
-print("Done. Check https://filippdesign.com/ and https://filippdesign.com/voice-satellite.html")
+print("Done. Check https://filippdesign.com/ , https://filippdesign.com/voice-satellite.html and https://filippdesign.com/mushio.html")
 c.close()

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MushIO · Filipp Design</title>
+    <meta name="description" content="MushIO: a 64-electrode, 24-bit wireless recorder for the electrical activity of mushroom mycelium, built on a round petri-dish board with a Raspberry Pi Pico 2 W.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a; color: #e5e5e5; line-height: 1.6;
+            padding: 2.5rem 1.5rem 3rem;
+        }
+        main { max-width: 960px; margin: 0 auto; }
+        a { color: #4A90D9; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .back { font-size: 0.85rem; color: #888; display: inline-block; margin-bottom: 2rem; }
+        .back:hover { color: #4A90D9; text-decoration: none; }
+        .eyebrow { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #666; }
+        h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.03em; color: #fff; margin: 0.3rem 0 0.6rem; }
+        h2 { font-size: 1.25rem; font-weight: 600; color: #fff; margin: 3rem 0 0.4rem; letter-spacing: -0.01em; }
+        .lede { color: #aaa; font-size: 1.05rem; max-width: 680px; }
+        .badge { display: inline-block; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+                 padding: 2px 8px; border-radius: 4px; vertical-align: middle; background: #0d2133; color: #5ea8ec; margin-left: 8px; }
+        .note { color: #888; font-size: 0.9rem; max-width: 720px; margin-bottom: 1rem; }
+        figure { margin: 0; }
+        figure img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid #222; background: #141414; }
+        figcaption { font-size: 0.8rem; color: #777; margin-top: 0.4rem; }
+        .hero { margin: 2rem 0 0.5rem; }
+        .grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(2, 1fr); }
+        .grid.three { grid-template-columns: repeat(3, 1fr); }
+        .specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 1rem; }
+        .spec { background: #141414; border: 1px solid #222; border-radius: 12px; padding: 1rem 1.2rem; }
+        .spec h3 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #666; margin-bottom: 0.3rem; }
+        .spec p { font-size: 0.92rem; color: #ccc; }
+        .tall { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+        .dl { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+        .dl a { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.3rem; background: #141414; border: 1px solid #222;
+                border-radius: 12px; color: inherit; transition: border-color 0.2s ease; }
+        .dl a:hover { border-color: #4A90D9; text-decoration: none; }
+        .dl h3 { font-size: 0.98rem; font-weight: 600; color: #fff; }
+        .dl p { font-size: 0.85rem; color: #888; }
+        .dl .size { margin-left: auto; font-size: 0.8rem; color: #666; white-space: nowrap; }
+        .license { font-size: 0.85rem; color: #888; margin-top: 1rem; max-width: 720px; }
+        footer { margin-top: 4rem; text-align: center; color: #444; font-size: 0.8rem; }
+        @media (max-width: 700px) {
+            .grid, .grid.three, .specs, .tall { grid-template-columns: 1fr; }
+            h1 { font-size: 1.8rem; }
+        }
+        @media (prefers-color-scheme: light) {
+            body { background: #fafafa; color: #333; }
+            h1, h2 { color: #111; }
+            .lede { color: #555; }
+            figure img, .spec, .dl a { border-color: #e5e5e5; background: #fff; }
+            .dl h3 { color: #111; }
+            .spec p { color: #444; }
+            footer { color: #aaa; }
+        }
+            .wide { margin-top: 1rem; }
+        .narrow { max-width: 440px; }
+        figure a:hover img { border-color: #4A90D9; }
+    </style>
+</head>
+<body>
+<main>
+    <a class="back" href="/">&larr; Filipp Design</a>
+    <div class="eyebrow">Hardware</div>
+    <h1>MushIO <span class="badge">Prototype</span></h1>
+    <p class="lede">A wireless recorder for the electrical activity of mushroom mycelium. The round board fits inside a
+        140&nbsp;mm petri dish, and the mycelium grows across an 8&times;8 grid of electrodes while every channel
+        streams over WiFi to a live viewer on a PC. Fungal signals are slow and tiny (microvolts to a few millivolts, well
+        under 1&nbsp;Hz), so the whole design is built around low noise and long, unattended recordings.</p>
+
+    <figure class="hero">
+        <img src="img/mushio/board.webp" alt="MushIO board, electrode side: an 8 by 8 grid of electrodes with reference electrodes around it" loading="eager">
+        <figcaption>The electrode side of the V1.0 board: 64 recording electrodes (pink), with stimulation and ground-reference electrodes around the edge (blue).</figcaption>
+    </figure>
+
+    <div class="specs">
+        <div class="spec"><h3>Electrodes</h3><p>64 recording electrodes in an 8&times;8 grid, 8 stimulation-monitor channels and ground-reference corners. 72 channels in all.</p></div>
+        <div class="spec"><h3>Front end</h3><p>TLV4387 amplifiers with a gain of 11 and a 459&nbsp;Hz two-pole low-pass filter on every channel. About 1&nbsp;&micro;V RMS noise and &plusmn;231&nbsp;mV of input range.</p></div>
+        <div class="spec"><h3>Conversion</h3><p>Six TI ADS124S08 24-bit ADCs on two SPI buses, all run from one 4.096&nbsp;MHz clock and started together, so the 72 channels are sampled in step. About 200 full frames per second.</p></div>
+        <div class="spec"><h3>Brain</h3><p>Raspberry Pi Pico 2&nbsp;W running C firmware: UDP streaming with 5&times; staggered redundancy, a command port for diagnostics, and over-the-air updates.</p></div>
+        <div class="spec"><h3>Power</h3><p>LiPo battery with Qi wireless charging, so nothing has to pass through the dish wall. A charge pump makes the &plusmn;2.5&nbsp;V analog rails.</p></div>
+        <div class="spec"><h3>Software</h3><p>Python viewer: live 8&times;8 grid, overlay, heatmap and waterfall views, ADC register access and self-test. Records to HDF5 with gap markers, with optional webcam capture.</p></div>
+    </div>
+
+    <h2>Live viewer</h2>
+    <p class="note">The PC software, here in demo mode with simulated signals. Each cell is one electrode, laid out in
+        the same positions as on the board, and the stimulation channels sit around the edge.</p>
+    <figure><img src="img/mushio/gui.webp" alt="MushIO viewer showing 64 live waveforms in an 8 by 8 grid" loading="lazy"></figure>
+
+    <h2>Signal chain</h2>
+    <p class="note">Each electrode goes through a fixed gain of 11 and a low-pass filter, then into one of the ADCs, which
+        can add up to 32&times; more gain. Every ADC has 12 inputs, so each one scans its channels in turn.</p>
+    <figure><img src="img/mushio/analog.webp" alt="Analog block diagram: electrode, x11 amplifier, 459 Hz low-pass, ADC PGA, 24-bit ADC" loading="lazy"></figure>
+    <figure class="wide"><img src="img/mushio/digital.webp" alt="Digital block diagram: six ADCs on two SPI buses around the Raspberry Pi Pico 2 W" loading="lazy"><figcaption>Digital side: three ADCs on each SPI bus, a shared clock and start line, plus temperature and motion sensors over I&sup2;C</figcaption></figure>
+
+    <h2>In the dish</h2>
+    <p class="note">The board fits inside the dish with its electrodes standing up into the growth medium, sealed with an O-ring.
+        The board is conformally coated and sterilized with hydrogen-peroxide vapor before it goes in with a live culture.</p>
+    <figure><img src="img/mushio/mechanical.webp" alt="Mechanical sketch: board inside a 140 mm petri dish with electrode pins standing up" loading="lazy"><figcaption>Mechanical concept</figcaption></figure>
+    <h2>Power</h2>
+    <p class="note">USB or the Qi coil charges the LiPo; a 3.3&nbsp;V regulator feeds the digital side, and a charge pump makes the &plusmn;2.5&nbsp;V analog rails,
+        joined to digital ground at a single point. Roughly 1.2 hours per 320&nbsp;mAh of battery while streaming.</p>
+    <figure class="narrow"><img src="img/mushio/power.webp" alt="Power tree: Qi coil and USB to charger, LiPo, 3.3 V LDO and the plus and minus 2.5 V charge pump" loading="lazy"></figure>
+
+    <h2>The overview sheet</h2>
+    <p class="note">The last page of the schematic: block diagrams, ADC noise tables, power budget and battery runtime. Click for full size.</p>
+    <figure><a href="img/mushio/overview.webp"><img src="img/mushio/overview.webp" alt="Schematic overview sheet with block diagrams, ADC calculations and power estimates" loading="lazy"></a></figure>
+
+    <h2>Design files</h2>
+    <p class="note">The V1.0 board has been built and brought up. Source and history are also on
+        <a href="https://github.com/FilippDem/MushIO">GitHub</a>.</p>
+    <div class="dl">
+        <a href="files/mushio-board.zip"><div><h3>Board</h3><p>EasyEDA Pro project (schematic and PCB), schematic PDF (31 sheets), electrode layout</p></div><span class="size">13.5 MB</span></a>
+        <a href="files/mushio-software.zip"><div><h3>Firmware and viewer</h3><p>C firmware for the Pico 2&nbsp;W, the Python viewer and receiver, setup guide and full hardware spec</p></div><span class="size">195 KB</span></a>
+    </div>
+    <p class="license">Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: build it,
+        change it and share your changes with credit, not for commercial use. Third-party libraries and packages keep their own licenses.</p>
+
+    <footer>&copy; 2026 Filipp Design</footer>
+</main>
+</body>
+</html>
