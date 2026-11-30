@@ -73,8 +73,8 @@
         under 1&nbsp;Hz), so the whole design is built around low noise and long, unattended recordings.</p>
 
     <figure class="hero">
-        <img src="img/mushio/board.webp" alt="MushIO board, electrode side: an 8 by 8 grid of electrodes with reference electrodes around it" loading="eager">
-        <figcaption>The electrode side of the V1.0 board: 64 recording electrodes (pink), with stimulation and ground-reference electrodes around the edge (blue).</figcaption>
+        <img src="img/mushio/charger_base.webp" alt="CAD render: MushIO board in its printed collar under a petri-dish lid, sitting on a blue wireless charging base" loading="eager">
+        <figcaption>The board in its printed collar and petri dish, on its wireless charging base (CAD render).</figcaption>
     </figure>
 
     <div class="specs">
@@ -85,6 +85,16 @@
         <div class="spec"><h3>Power</h3><p>LiPo battery with Qi wireless charging, so nothing has to pass through the dish wall. A charge pump makes the &plusmn;2.5&nbsp;V analog rails.</p></div>
         <div class="spec"><h3>Software</h3><p>Python viewer: live 8&times;8 grid, overlay, heatmap and waterfall views, ADC register access and self-test. Records to HDF5 with gap markers, with optional webcam capture.</p></div>
     </div>
+
+    <h2>The board</h2>
+    <p class="note">One round, double-sided board. The electrodes are on top, facing the culture. Everything else is on the
+        underside: the Pico 2&nbsp;W, the ADCs and amplifiers, the wireless-charging coil and the battery.</p>
+    <div class="grid three">
+        <figure><img src="img/mushio/top.webp" alt="CAD render of the electrode side of the board inside the collar" loading="lazy"><figcaption>Top: the electrode grid in its collar</figcaption></figure>
+        <figure><img src="img/mushio/bottom.webp" alt="CAD render of the component side: Pico 2 W, ADCs, amplifiers, charging coil and battery outline" loading="lazy"><figcaption>Underside: Pico 2&nbsp;W, ADCs, charging coil (grey)</figcaption></figure>
+        <figure><img src="img/mushio/gasket.webp" alt="CAD render from below: the printed collar with the O-ring seal in teal" loading="lazy"><figcaption>The collar from below: O-ring seal (teal)</figcaption></figure>
+    </div>
+    <figure class="wide"><img src="img/mushio/board.webp" alt="PCB layout, electrode side: an 8 by 8 grid of electrodes with reference electrodes around it" loading="lazy"><figcaption>Layout of the electrode side: 64 recording electrodes (pink), with stimulation and ground-reference electrodes around the edge (blue)</figcaption></figure>
 
     <h2>Live viewer</h2>
     <p class="note">The PC software, here in demo mode with simulated signals. Each cell is one electrode, laid out in
@@ -98,9 +108,10 @@
     <figure class="wide"><img src="img/mushio/digital.webp" alt="Digital block diagram: six ADCs on two SPI buses around the Raspberry Pi Pico 2 W" loading="lazy"><figcaption>Digital side: three ADCs on each SPI bus, a shared clock and start line, plus temperature and motion sensors over I&sup2;C</figcaption></figure>
 
     <h2>In the dish</h2>
-    <p class="note">The board fits inside the dish with its electrodes standing up into the growth medium, sealed with an O-ring.
-        The board is conformally coated and sterilized with hydrogen-peroxide vapor before it goes in with a live culture.</p>
-    <figure><img src="img/mushio/mechanical.webp" alt="Mechanical sketch: board inside a 140 mm petri dish with electrode pins standing up" loading="lazy"><figcaption>Mechanical concept</figcaption></figure>
+    <p class="note">A 3D-printed collar holds the board with screws into heat-set inserts, and an O-ring seals it to the dish so the
+        growth medium stays on the electrode side. The board is conformally coated and sterilized with hydrogen-peroxide vapor before it goes in with a live culture.</p>
+    <figure class="wide"><img src="img/mushio/side.webp" alt="CAD side view: the board sits low in the dish with its components on the underside" loading="lazy"><figcaption>Side view: the board sits low in the dish, with its parts on the underside</figcaption></figure>
+    <figure class="wide"><img src="img/mushio/mechanical.webp" alt="Mechanical sketch: board inside a 140 mm petri dish with electrode pins standing up" loading="lazy"><figcaption>The original mechanical sketch, with the key heights</figcaption></figure>
     <h2>Power</h2>
     <p class="note">USB or the Qi coil charges the LiPo; a 3.3&nbsp;V regulator feeds the digital side, and a charge pump makes the &plusmn;2.5&nbsp;V analog rails,
         joined to digital ground at a single point. Roughly 1.2 hours per 320&nbsp;mAh of battery while streaming.</p>
