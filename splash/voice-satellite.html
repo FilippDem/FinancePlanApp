@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Satellite · Filipp Design</title>
+    <meta name="description" content="A custom Home Assistant voice satellite: XMOS XVF3800 + ESP32-S3 board, 2.5-inch speaker in a sealed box, light-ring dial, 3D-printed pebble enclosure.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a; color: #e5e5e5; line-height: 1.6;
+            padding: 2.5rem 1.5rem 3rem;
+        }
+        main { max-width: 960px; margin: 0 auto; }
+        a { color: #4A90D9; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .back { font-size: 0.85rem; color: #888; display: inline-block; margin-bottom: 2rem; }
+        .back:hover { color: #4A90D9; text-decoration: none; }
+        .eyebrow { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #666; }
+        h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.03em; color: #fff; margin: 0.3rem 0 0.6rem; }
+        h2 { font-size: 1.25rem; font-weight: 600; color: #fff; margin: 3rem 0 0.4rem; letter-spacing: -0.01em; }
+        .lede { color: #aaa; font-size: 1.05rem; max-width: 680px; }
+        .badge { display: inline-block; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+                 padding: 2px 8px; border-radius: 4px; vertical-align: middle; background: #332b0d; color: #d9a834; margin-left: 8px; }
+        .note { color: #888; font-size: 0.9rem; max-width: 720px; margin-bottom: 1rem; }
+        figure { margin: 0; }
+        figure img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid #222; background: #141414; }
+        figcaption { font-size: 0.8rem; color: #777; margin-top: 0.4rem; }
+        .hero { margin: 2rem 0 0.5rem; }
+        .grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(2, 1fr); }
+        .grid.three { grid-template-columns: repeat(3, 1fr); }
+        .specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 1rem; }
+        .spec { background: #141414; border: 1px solid #222; border-radius: 12px; padding: 1rem 1.2rem; }
+        .spec h3 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #666; margin-bottom: 0.3rem; }
+        .spec p { font-size: 0.92rem; color: #ccc; }
+        .tall { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+        footer { margin-top: 4rem; text-align: center; color: #444; font-size: 0.8rem; }
+        @media (max-width: 700px) {
+            .grid, .grid.three, .specs, .tall { grid-template-columns: 1fr; }
+            h1 { font-size: 1.8rem; }
+        }
+        @media (prefers-color-scheme: light) {
+            body { background: #fafafa; color: #333; }
+            h1, h2 { color: #111; }
+            .lede { color: #555; }
+            figure img, .spec { border-color: #e5e5e5; background: #fff; }
+            .spec p { color: #444; }
+            footer { color: #aaa; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <a class="back" href="/">&larr; Filipp Design</a>
+    <div class="eyebrow">Hardware</div>
+    <h1>Voice Satellite <span class="badge">In design</span></h1>
+    <p class="lede">A custom voice assistant speaker for Home Assistant, designed from the circuit board up. Everything runs
+        locally: wake word, speech, and the smart-home controls. It replaces off-the-shelf mic boards with one
+        purpose-built board, a real speaker in a sealed box, and a rotating light-ring dial.</p>
+
+    <figure class="hero">
+        <img src="img/voice-satellite/hero.webp" alt="Voice satellite with its light ring lit" loading="eager">
+    </figure>
+
+    <div class="specs">
+        <div class="spec"><h3>Voice</h3><p>XMOS XVF3800 voice processor with four MEMS microphones on a 72 mm square: beamforming, echo cancellation and noise suppression.</p></div>
+        <div class="spec"><h3>Brain</h3><p>ESP32-S3 running ESPHome. One USB-C port does power (USB PD up to 15 V), flashing and updates.</p></div>
+        <div class="spec"><h3>Sound</h3><p>Dayton ND65-4 2.5-inch driver in a sealed ~300 ml box, driven by a TPA3118 class-D amp at about 20 W.</p></div>
+        <div class="spec"><h3>Controls</h3><p>A rotating dial for volume (turn past zero to mute the mics) around a centre push button. 24 RGB LEDs light the whole dial.</p></div>
+        <div class="spec"><h3>Sensing</h3><p>24 GHz presence radar, temperature and humidity sensor ported to room air, and an ambient light sensor.</p></div>
+        <div class="spec"><h3>Build</h3><p>4-layer round board, 98.5 mm. 120 mm 3D-printed PETG enclosure: screws and snaps, no glue. Optional knit fabric sleeve.</p></div>
+    </div>
+
+    <h2>Finished look</h2>
+    <p class="note">With the black knit sleeve. The USB-C cable leaves the back level, so it can't tip the speaker over.</p>
+    <div class="grid">
+        <figure><img src="img/voice-satellite/front.webp" alt="Front three-quarter view" loading="lazy"><figcaption>Front</figcaption></figure>
+        <figure><img src="img/voice-satellite/back.webp" alt="Back view with the USB-C cable" loading="lazy"><figcaption>Back, USB-C</figcaption></figure>
+        <figure><img src="img/voice-satellite/side.webp" alt="Side elevation" loading="lazy"><figcaption>Side</figcaption></figure>
+        <figure><img src="img/voice-satellite/top.webp" alt="Top view of the dial and button" loading="lazy"><figcaption>Top: dial and centre button</figcaption></figure>
+    </div>
+
+    <h2>The light ring</h2>
+    <p class="note">The whole dial is one white PETG part with a hollow light chamber, so it glows evenly at any angle.
+        It points toward whoever is talking, and turns red when the microphones are muted.</p>
+    <div class="grid three">
+        <figure><img src="img/voice-satellite/listening.webp" alt="Listening: the ring lights toward the speaker" loading="lazy"><figcaption>Listening, lit toward you</figcaption></figure>
+        <figure><img src="img/voice-satellite/top_listening.webp" alt="Listening, from above" loading="lazy"><figcaption>Listening, from above</figcaption></figure>
+        <figure><img src="img/voice-satellite/muted.webp" alt="Microphones muted: the ring is red" loading="lazy"><figcaption>Mics muted</figcaption></figure>
+    </div>
+
+    <h2>Without the fabric</h2>
+    <p class="note">The printed shell on its own: the grille in the lower bowl lets the speaker's sound out all the way round.</p>
+    <div class="grid three">
+        <figure><img src="img/voice-satellite/bare_front.webp" alt="Bare shell, front" loading="lazy"><figcaption>Front</figcaption></figure>
+        <figure><img src="img/voice-satellite/bare_back.webp" alt="Bare shell, back" loading="lazy"><figcaption>Back</figcaption></figure>
+        <figure><img src="img/voice-satellite/bare_low.webp" alt="Bare shell, low front view of the grille" loading="lazy"><figcaption>Grille</figcaption></figure>
+        <figure><img src="img/voice-satellite/bare_side.webp" alt="Bare shell, side" loading="lazy"><figcaption>Side</figcaption></figure>
+        <figure><img src="img/voice-satellite/bare_top.webp" alt="Bare shell, top" loading="lazy"><figcaption>Top</figcaption></figure>
+        <figure><img src="img/voice-satellite/bare_lit.webp" alt="Bare shell with the ring lit" loading="lazy"><figcaption>Ring lit</figcaption></figure>
+    </div>
+
+    <h2>How it goes together</h2>
+    <p class="note">From the bottom: a twist-lock base with the grille and USB-C socket, the baffle and driver, the sealed
+        speaker box, the board, the top shell, the seam trim ring, the dial, the hub with three small bearings and the
+        encoder's gear, and the centre button.</p>
+    <div class="tall">
+        <figure><img src="img/voice-satellite/exploded.webp" alt="Exploded view of every part" loading="lazy"><figcaption>Exploded view</figcaption></figure>
+        <figure><img src="img/voice-satellite/cutaway.webp" alt="Exploded view with a quarter cut away" loading="lazy"><figcaption>Cutaway</figcaption></figure>
+    </div>
+
+    <h2>Detail: the dial</h2>
+    <p class="note">The dial's internal 70-tooth gear turns a 15-tooth pinion on a rotary encoder under the hub, so one turn
+        of the dial is 4.7 encoder turns (56 clicks).</p>
+    <figure><img src="img/voice-satellite/encoder.webp" alt="Section through the encoder, pinion and dial" loading="lazy"><figcaption>Section through the encoder shaft</figcaption></figure>
+
+    <footer>&copy; 2026 Filipp Design</footer>
+</main>
+</body>
+</html>
