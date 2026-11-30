@@ -75,7 +75,7 @@
     <div class="specs">
         <div class="spec"><h3>Voice</h3><p>XMOS XVF3800 voice processor with four MEMS microphones on a 72 mm square: beamforming, echo cancellation and noise suppression.</p></div>
         <div class="spec"><h3>Brain</h3><p>ESP32-S3 running ESPHome. One USB-C port does power (USB PD up to 15 V), flashing and updates.</p></div>
-        <div class="spec"><h3>Sound</h3><p>Dayton ND65-4 2.5-inch driver in a sealed ~300 ml box, driven by a TPA3118 class-D amp at about 20 W.</p></div>
+        <div class="spec"><h3>Sound</h3><p>Dayton ND65-4 2.5-inch driver in a sealed ~300 ml box, plus a 5/8-inch dome tweeter firing front-right, driven by a TPA3118 class-D amp at about 20 W.</p></div>
         <div class="spec"><h3>Controls</h3><p>A rotating dial for volume (turn past zero to mute the mics) around a centre push button. 24 RGB LEDs light the whole dial.</p></div>
         <div class="spec"><h3>Sensing</h3><p>24 GHz presence radar, temperature and humidity sensor ported to room air, and an ambient light sensor.</p></div>
         <div class="spec"><h3>Build</h3><p>4-layer round board, 98.5 mm. 120 mm 3D-printed PETG enclosure: screws and snaps, no glue. Optional knit fabric sleeve.</p></div>
@@ -106,12 +106,12 @@
     </div>
 
     <h2>Without the fabric</h2>
-    <p class="note">The printed shell on its own: the grille in the lower bowl lets the speaker's sound out all the way round.</p>
+    <p class="note">The printed shell on its own: the grille in the lower bowl lets the speaker's sound out all the way round, and the small perforated window at the front-right is the tweeter's.</p>
     <div class="grid three">
         <figure><img src="img/voice-satellite/bare_front.webp" alt="Bare shell, front" loading="lazy"><figcaption>Front</figcaption></figure>
         <figure><img src="img/voice-satellite/bare_back.webp" alt="Bare shell, back" loading="lazy"><figcaption>Back</figcaption></figure>
         <figure><img src="img/voice-satellite/bare_low.webp" alt="Bare shell, low front view of the grille" loading="lazy"><figcaption>Grille</figcaption></figure>
-        <figure><img src="img/voice-satellite/bare_side.webp" alt="Bare shell, side" loading="lazy"><figcaption>Side</figcaption></figure>
+        <figure><img src="img/voice-satellite/bare_tweeter.webp" alt="Bare shell, the tweeter window at the front-right" loading="lazy"><figcaption>Tweeter window</figcaption></figure>
         <figure><img src="img/voice-satellite/bare_top.webp" alt="Bare shell, top" loading="lazy"><figcaption>Top</figcaption></figure>
         <figure><img src="img/voice-satellite/bare_lit.webp" alt="Bare shell with the ring lit" loading="lazy"><figcaption>Ring lit</figcaption></figure>
     </div>
@@ -135,7 +135,7 @@
 
     <h2>How it goes together</h2>
     <p class="note">Each part in its own colour. From the bottom: a twist-lock base with the grille and USB-C socket, the baffle and driver, the sealed
-        speaker box, the board, the top shell, the seam trim ring, the dial, the hub with three small bearings and the
+        speaker box with its tweeter (gold), the board, the top shell, the seam trim ring, the dial, the hub with three small bearings and the
         encoder's gear, and the centre button.</p>
     <div class="tall">
         <figure><img src="img/voice-satellite/exploded.webp" alt="Exploded view of every part" loading="lazy"><figcaption>Exploded view</figcaption></figure>
@@ -151,8 +151,8 @@
     <p class="note">Everything needed to build one. The board has not been manufactured yet, so treat it as a work in progress.</p>
     <div class="dl">
         <a href="files/voice-satellite-board.zip"><div><h3>Board</h3><p>KiCad 10 project, schematic PDF, Gerbers + BOM + placement for JLCPCB, full BOM, pin map</p></div><span class="size">3.4 MB</span></a>
-        <a href="files/voice-satellite-case.zip"><div><h3>Case</h3><p>STL for every part, OrcaSlicer project (Elegoo Centauri Carbon, PETG), hardware BOM, assembly notes, fabric pattern</p></div><span class="size">9.4 MB</span></a>
-        <a href="files/voice-satellite-case-step.zip"><div><h3>Case, STEP</h3><p>The assembled case as one STEP file, for editing in CAD</p></div><span class="size">12.7 MB</span></a>
+        <a href="files/voice-satellite-case.zip"><div><h3>Case</h3><p>STL for every part, OrcaSlicer project (Elegoo Centauri Carbon, PETG), hardware BOM, assembly notes, fabric pattern</p></div><span class="size">10.1 MB</span></a>
+        <a href="files/voice-satellite-case-step.zip"><div><h3>Case, STEP</h3><p>The assembled case as one STEP file, for editing in CAD</p></div><span class="size">13.5 MB</span></a>
         <a href="files/voice-satellite-firmware.zip"><div><h3>Firmware</h3><p>ESPHome configuration for Home Assistant (builds on formatBCE's reSpeaker XVF3800 packages)</p></div><span class="size">15 KB</span></a>
     </div>
     <p class="license">Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: build it,
