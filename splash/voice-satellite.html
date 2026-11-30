@@ -35,6 +35,14 @@
         .spec h3 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #666; margin-bottom: 0.3rem; }
         .spec p { font-size: 0.92rem; color: #ccc; }
         .tall { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+        .dl { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+        .dl a { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.3rem; background: #141414; border: 1px solid #222;
+                border-radius: 12px; color: inherit; transition: border-color 0.2s ease; }
+        .dl a:hover { border-color: #4A90D9; text-decoration: none; }
+        .dl h3 { font-size: 0.98rem; font-weight: 600; color: #fff; }
+        .dl p { font-size: 0.85rem; color: #888; }
+        .dl .size { margin-left: auto; font-size: 0.8rem; color: #666; white-space: nowrap; }
+        .license { font-size: 0.85rem; color: #888; margin-top: 1rem; max-width: 720px; }
         footer { margin-top: 4rem; text-align: center; color: #444; font-size: 0.8rem; }
         @media (max-width: 700px) {
             .grid, .grid.three, .specs, .tall { grid-template-columns: 1fr; }
@@ -44,7 +52,8 @@
             body { background: #fafafa; color: #333; }
             h1, h2 { color: #111; }
             .lede { color: #555; }
-            figure img, .spec { border-color: #e5e5e5; background: #fff; }
+            figure img, .spec, .dl a { border-color: #e5e5e5; background: #fff; }
+            .dl h3 { color: #111; }
             .spec p { color: #444; }
             footer { color: #aaa; }
         }
@@ -101,8 +110,25 @@
         <figure><img src="img/voice-satellite/bare_lit.webp" alt="Bare shell with the ring lit" loading="lazy"><figcaption>Ring lit</figcaption></figure>
     </div>
 
+    <h2>In colour</h2>
+    <p class="note">Every part is a separate print, so any PETG colour works. Here the shell in a few colourways, and
+        a part-coded version that shows where the top shell (blue) meets the base (orange), the seam trim ring
+        (yellow) and the centre button (purple).</p>
+    <div class="grid">
+        <figure><img src="img/voice-satellite/colour_chalk.webp" alt="Chalk colourway" loading="lazy"><figcaption>Chalk</figcaption></figure>
+        <figure><img src="img/voice-satellite/colour_sage.webp" alt="Sage colourway" loading="lazy"><figcaption>Sage</figcaption></figure>
+        <figure><img src="img/voice-satellite/colour_terracotta.webp" alt="Terracotta colourway" loading="lazy"><figcaption>Terracotta</figcaption></figure>
+        <figure><img src="img/voice-satellite/colour_two_tone.webp" alt="Two-tone colourway" loading="lazy"><figcaption>Two-tone</figcaption></figure>
+    </div>
+    <div class="grid" style="margin-top: 0.9rem">
+        <figure><img src="img/voice-satellite/parts_front.webp" alt="Part-coded, front" loading="lazy"><figcaption>Part-coded, front</figcaption></figure>
+        <figure><img src="img/voice-satellite/parts_back.webp" alt="Part-coded, back with USB-C" loading="lazy"><figcaption>Part-coded, back (USB-C)</figcaption></figure>
+        <figure><img src="img/voice-satellite/parts_side.webp" alt="Part-coded, side" loading="lazy"><figcaption>Part-coded, side</figcaption></figure>
+        <figure><img src="img/voice-satellite/parts_low.webp" alt="Part-coded, the grille" loading="lazy"><figcaption>Part-coded, grille</figcaption></figure>
+    </div>
+
     <h2>How it goes together</h2>
-    <p class="note">From the bottom: a twist-lock base with the grille and USB-C socket, the baffle and driver, the sealed
+    <p class="note">Each part in its own colour. From the bottom: a twist-lock base with the grille and USB-C socket, the baffle and driver, the sealed
         speaker box, the board, the top shell, the seam trim ring, the dial, the hub with three small bearings and the
         encoder's gear, and the centre button.</p>
     <div class="tall">
@@ -114,6 +140,17 @@
     <p class="note">The dial's internal 70-tooth gear turns a 15-tooth pinion on a rotary encoder under the hub, so one turn
         of the dial is 4.7 encoder turns (56 clicks).</p>
     <figure><img src="img/voice-satellite/encoder.webp" alt="Section through the encoder, pinion and dial" loading="lazy"><figcaption>Section through the encoder shaft</figcaption></figure>
+
+    <h2>Design files</h2>
+    <p class="note">Everything needed to build one. The board has not been manufactured yet, so treat it as a work in progress.</p>
+    <div class="dl">
+        <a href="files/voice-satellite-board.zip"><div><h3>Board</h3><p>KiCad 10 project, schematic PDF, Gerbers + BOM + placement for JLCPCB, full BOM, pin map</p></div><span class="size">3.4 MB</span></a>
+        <a href="files/voice-satellite-case.zip"><div><h3>Case</h3><p>STL for every part, OrcaSlicer project (Elegoo Centauri Carbon, PETG), hardware BOM, assembly notes, fabric pattern</p></div><span class="size">9.4 MB</span></a>
+        <a href="files/voice-satellite-case-step.zip"><div><h3>Case, STEP</h3><p>The assembled case as one STEP file, for editing in CAD</p></div><span class="size">12.7 MB</span></a>
+        <a href="files/voice-satellite-firmware.zip"><div><h3>Firmware</h3><p>ESPHome configuration for Home Assistant (builds on formatBCE's reSpeaker XVF3800 packages)</p></div><span class="size">15 KB</span></a>
+    </div>
+    <p class="license">Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: build it,
+        change it and share your changes with credit, not for commercial use. Third-party libraries and packages keep their own licenses.</p>
 
     <footer>&copy; 2026 Filipp Design</footer>
 </main>
