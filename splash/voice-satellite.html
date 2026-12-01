@@ -77,7 +77,7 @@
         <div class="spec"><h3>Brain</h3><p>ESP32-S3 running ESPHome. One USB-C port does power (USB PD up to 15 V), flashing and updates.</p></div>
         <div class="spec"><h3>Sound</h3><p>Dayton ND65-4 2.5-inch driver in a sealed ~300 ml box, plus a 5/8-inch dome tweeter firing straight out the front, driven by a TPA3118 class-D amp at about 20 W.</p></div>
         <div class="spec"><h3>Controls</h3><p>A rotating dial for volume (turn past zero to mute the mics) around a centre push button. 24 RGB LEDs light the whole dial.</p></div>
-        <div class="spec"><h3>Sensing</h3><p>24 GHz presence radar, temperature and humidity sensor ported to room air, and an ambient light sensor.</p></div>
+        <div class="spec"><h3>Sensing</h3><p>Two 24 GHz presence radars covering about 210° around the front, temperature and humidity sensor ported to room air, and an ambient light sensor.</p></div>
         <div class="spec"><h3>Build</h3><p>4-layer round board, 98.5 mm. 120 mm 3D-printed PETG enclosure: screws and snaps, no glue. Optional knit fabric sleeve.</p></div>
     </div>
 
@@ -86,6 +86,12 @@
         3rd gen. The comparison objects are plain shapes at their published sizes.</p>
     <figure><img src="img/voice-satellite/scale_front.webp" alt="Size comparison, front: Echo Dot 3rd gen size, tennis ball, this design, Echo Dot 5th gen size" loading="lazy"></figure>
     <figure style="margin-top: 0.9rem"><img src="img/voice-satellite/scale_iso.webp" alt="Size comparison from above at an angle" loading="lazy"></figure>
+
+    <h2>Presence sensing</h2>
+    <p class="note">Two radars sit 45° either side of the front, so their fields overlap straight ahead and together cover
+        about 210°. The speaker is symmetric about the line from the tweeter to the charging port; only the wall side
+        behind it is not covered. Both switch off automatically on a weak 5 V supply.</p>
+    <figure style="max-width: 520px; margin: 0 auto"><img src="img/voice-satellite/radar_coverage.webp" alt="Radar coverage seen from above: two overlapping 120 degree fields either side of the front" loading="lazy"></figure>
 
     <h2>Finished look</h2>
     <p class="note">With the black knit sleeve. The USB-C cable leaves the back level, so it can't tip the speaker over.</p>
@@ -150,7 +156,7 @@
     <h2>Design files</h2>
     <p class="note">Everything needed to build one. The board has not been manufactured yet, so treat it as a work in progress.</p>
     <div class="dl">
-        <a href="files/voice-satellite-board.zip"><div><h3>Board</h3><p>KiCad 10 project, schematic PDF, Gerbers + BOM + placement for JLCPCB, full BOM, pin map</p></div><span class="size">3.4 MB</span></a>
+        <a href="files/voice-satellite-board.zip"><div><h3>Board</h3><p>KiCad 10 project, schematic PDF, Gerbers + BOM + placement for JLCPCB, full BOM, pin map</p></div><span class="size">3.5 MB</span></a>
         <a href="files/voice-satellite-case.zip"><div><h3>Case</h3><p>STL for every part, OrcaSlicer project (Elegoo Centauri Carbon, PETG), hardware BOM, assembly notes, fabric pattern</p></div><span class="size">9.8 MB</span></a>
         <a href="files/voice-satellite-case-step.zip"><div><h3>Case, STEP</h3><p>The assembled case as one STEP file, for editing in CAD</p></div><span class="size">13.3 MB</span></a>
         <a href="files/voice-satellite-firmware.zip"><div><h3>Firmware</h3><p>ESPHome configuration for Home Assistant (builds on formatBCE's reSpeaker XVF3800 packages)</p></div><span class="size">15 KB</span></a>
