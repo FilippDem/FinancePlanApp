@@ -78,11 +78,11 @@
         <div class="spec"><h3>Sound</h3><p>Dayton ND65-4 2.5-inch driver in a sealed ~300 ml box, plus a 5/8-inch dome tweeter firing straight out the front, driven by a TPA3118 class-D amp at about 20 W.</p></div>
         <div class="spec"><h3>Controls</h3><p>A rotating dial for volume (turn past zero to mute the mics) around a big flat centre button with keyboard-style long travel: 1.5 mm of spring, a crisp sealed click, then a firm stop, held level by two steel stabiliser rods. 24 RGB LEDs light the whole dial.</p></div>
         <div class="spec"><h3>Sensing</h3><p>Two 24 GHz presence radars covering about 210° around the front, temperature and humidity sensor ported to room air, and an ambient light sensor.</p></div>
-        <div class="spec"><h3>Build</h3><p>4-layer round board, 98.5 mm. 120 mm 3D-printed PETG enclosure: screws and snaps, no glue. Optional knit fabric sleeve.</p></div>
+        <div class="spec"><h3>Build</h3><p>4-layer round board, 98.5 mm. 120 mm 3D-printed PETG enclosure on one screw size (M3 x 8) into brass inserts, no glue. Optional fabric sleeve: a stretch tube clamped by a hidden trim ring at the top and a screw-on foot plate underneath.</p></div>
     </div>
 
     <h2>Size</h2>
-    <p class="note">Ø120 × 104 mm: a little bigger than an Echo Dot (5th gen), close to the Echo Dot Max, and about the width of the older puck-shaped
+    <p class="note">Ø120 × 107 mm: a little bigger than an Echo Dot (5th gen), close to the Echo Dot Max, and about the width of the older puck-shaped
         3rd gen. The comparison objects are plain shapes at their published sizes.</p>
     <figure><img src="img/voice-satellite/scale_front.webp" alt="Size comparison, front: Echo Dot 3rd gen size, tennis ball, this design, Echo Dot 5th gen size" loading="lazy"></figure>
     <figure style="margin-top: 0.9rem"><img src="img/voice-satellite/scale_iso.webp" alt="Size comparison from above at an angle" loading="lazy"></figure>
@@ -94,7 +94,7 @@
     <figure style="max-width: 520px; margin: 0 auto"><img src="img/voice-satellite/radar_coverage.webp" alt="Radar coverage seen from above: two overlapping 120 degree fields either side of the front" loading="lazy"></figure>
 
     <h2>Finished look</h2>
-    <p class="note">With the black knit sleeve. The USB-C cable leaves the back level, so it can't tip the speaker over.</p>
+    <p class="note">With a black stretch sleeve. Its raw edges disappear under the trim ring round the dial and under the foot plate, and a press-in collar finishes the hole round the USB-C. The cable leaves the back level, so it can't tip the speaker over.</p>
     <div class="grid">
         <figure><img src="img/voice-satellite/front.webp" alt="Front three-quarter view" loading="lazy"><figcaption>Front</figcaption></figure>
         <figure><img src="img/voice-satellite/back.webp" alt="Back view with the USB-C cable" loading="lazy"><figcaption>Back, USB-C</figcaption></figure>
@@ -140,8 +140,8 @@
     </div>
 
     <h2>How it goes together</h2>
-    <p class="note">Each part in its own colour. From the bottom: a twist-lock base with the grille and USB-C socket, the baffle and driver, the sealed
-        speaker box with its tweeter (gold), the board, the top shell, the seam trim ring, the dial, the hub with three V-groove bearings the dial rolls on and the
+    <p class="note">Each part in its own colour. From the bottom: the foot plate, a twist-lock base with the grille and USB-C socket, the baffle and driver, the sealed
+        speaker box with its tweeter (gold), the board, the top shell, the seam trim ring (screwed down under the dial), the dial, the hub with three V-groove bearings the dial rolls on and the
         encoder's gear, and the centre button.</p>
     <div class="tall">
         <figure><img src="img/voice-satellite/exploded.webp" alt="Exploded view of every part" loading="lazy"><figcaption>Exploded view</figcaption></figure>
@@ -157,9 +157,9 @@
     <p class="note">Everything needed to build one. The board has not been manufactured yet, so treat it as a work in progress.</p>
     <div class="dl">
         <a href="files/voice-satellite-board.zip"><div><h3>Board</h3><p>KiCad 10 project, schematic PDF, Gerbers + BOM + placement for JLCPCB, full BOM, pin map</p></div><span class="size">3.5 MB</span></a>
-        <a href="files/voice-satellite-case.zip"><div><h3>Case</h3><p>STL for every part, OrcaSlicer project (Elegoo Centauri Carbon, PETG), hardware BOM, assembly notes, fabric pattern</p></div><span class="size">10.9 MB</span></a>
-        <a href="files/voice-satellite-case-step.zip"><div><h3>Case, STEP</h3><p>The assembled case as one STEP file, for editing in CAD</p></div><span class="size">20.1 MB</span></a>
-        <a href="files/voice-satellite-firmware.zip"><div><h3>Firmware</h3><p>ESPHome configuration for Home Assistant (builds on formatBCE's reSpeaker XVF3800 packages)</p></div><span class="size">15 KB</span></a>
+        <a href="files/voice-satellite-case.zip"><div><h3>Case</h3><p>STL for every part, OrcaSlicer project (Elegoo Centauri Carbon, Elegoo Rapid PETG, 3 plates), hardware BOM, illustrated assembly guide</p></div><span class="size">19.8 MB</span></a>
+        <a href="files/voice-satellite-case-step.zip"><div><h3>Case, STEP</h3><p>The assembled case as one STEP file, for editing in CAD</p></div><span class="size">23.5 MB</span></a>
+        <a href="files/voice-satellite-firmware.zip"><div><h3>Firmware</h3><p>ESPHome configuration for Home Assistant (builds on formatBCE's reSpeaker XVF3800 packages), plus the source of the loader that writes the XVF3800's flash over USB (the XMOS image itself is not included)</p></div><span class="size">34 KB</span></a>
     </div>
     <p class="license">Licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: build it,
         change it and share your changes with credit, not for commercial use. Third-party libraries and packages keep their own licenses.</p>
