@@ -186,6 +186,14 @@ export default function Dashboard({ isNew }: { isNew: boolean }) {
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight">{greet}, {names[0]}{!single && names[1] ? ` & ${names[1]}` : ''}</h1>
           <p className="text-sm text-muted mt-1">Your plan runs {plan.current_year}–{s?.end_year ?? '…'}. Every change recalculates instantly.</p>
+          {completion.pct < 1 && (
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-2 text-[13px]">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <span className="w-24 h-1.5 rounded-full bg-sunken overflow-hidden"><span className="block h-1.5 bg-accent rounded-full" style={{ width: `${completion.pct * 100}%` }} /></span>
+                Plan {Math.round(completion.pct * 100)}% complete</span>
+              <span className="text-muted">Next:</span>
+              {completion.missing.map(m => <button key={m.label} onClick={() => nav(m.to)} className="text-accent font-medium hover:underline">{m.label} →</button>)}
+            </div>)}
         </div>
         <div className="flex items-center gap-3">
           <Toggle checked={today} onChange={setToday} label="Today's dollars" hint="Show future amounts in today's purchasing power" />
@@ -193,16 +201,8 @@ export default function Dashboard({ isNew }: { isNew: boolean }) {
         </div>
       </div>
 
-      {completion.pct < 1 && (
-        <div className="rounded-xl border border-line bg-surface px-5 py-3.5">
-          <div className="flex items-center gap-3 text-sm"><span className="font-medium">Plan {Math.round(completion.pct * 100)}% complete</span>
-            <div className="flex-1 h-1.5 rounded-full bg-sunken"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${completion.pct * 100}%` }} /></div></div>
-          <div className="flex flex-wrap gap-1.5 mt-2">{completion.missing.map(m => (
-            <button key={m.label} onClick={() => nav(m.to)} className="text-[12.5px] px-2 h-7 rounded-md border border-line hover:bg-sunken">{m.label} →</button>))}</div>
-        </div>)}
       {warnings.map((w, i) => <Note key={i} tone="warn">{w}</Note>)}
       <DueBanner />
-      <CheckinStrip />
       {isNew && !(ck?.checkins?.length) && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/25 bg-accentSoft/70 px-5 py-4">
           <Sparkles className="text-accent" size={20} />
@@ -215,8 +215,6 @@ export default function Dashboard({ isNew }: { isNew: boolean }) {
         </div>
       )}
 
-      <DecisionsStrip />
-      <SpendingPower />
 
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
         <Card><Stat label="Net worth today" value={money(s?.net_worth_now)}
@@ -240,6 +238,12 @@ export default function Dashboard({ isNew }: { isNew: boolean }) {
           ? <Card><Stat label="Savings by person today" value={`${money(plan.parentX_net_worth)} · ${money(plan.parentY_net_worth)}`} sub={`${names[0]} · ${names[1]} (separate finances)`} /></Card>
           : <Card><Stat label="End of plan" value={money(endRow?.net_worth)} sub={endRow ? `${endRow.year} · ${names[0]} age ${endRow.age1}` : ''} /></Card>}
       </div>
+
+      <div className="grid gap-4 lg:grid-cols-2 items-stretch [&>*]:h-full">
+        <CheckinStrip />
+        <DecisionsStrip />
+      </div>
+      <SpendingPower />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <GoalsCard compact />

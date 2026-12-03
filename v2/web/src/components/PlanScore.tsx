@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Gauge, CheckCircle2, AlertTriangle, CircleDot, Loader2, ChevronRight } from 'lucide-react'
 import { usePlan } from '../lib/store'
-import { api } from '../lib/api'
+import { useHealth } from '../lib/checkup'
 import { Card } from './ui'
 
 const ICON = { good: <CheckCircle2 size={15} className="text-good" />, ok: <CircleDot size={15} className="text-warn" />,
@@ -12,14 +12,7 @@ const ICON = { good: <CheckCircle2 size={15} className="text-good" />, ok: <Circ
 export function PlanScore() {
   const { plan } = usePlan()
   const nav = useNavigate()
-  const [res, setRes] = useState<any>(null)
-  const seq = useRef(0)
-  const key = JSON.stringify(plan)
-  useEffect(() => {
-    const s = ++seq.current
-    const tm = setTimeout(() => { api.planHealth(plan).then(r => { if (s === seq.current) setRes(r) }).catch(() => {}) }, 1000)
-    return () => clearTimeout(tm)
-  }, [key])
+  const res = useHealth(plan)   // shared with the Check-Up bar: one server call per plan change
   const tone = !res ? 'text-muted' : res.score >= 85 ? 'text-good' : res.score >= 70 ? 'text-accent' : res.score >= 50 ? 'text-warn' : 'text-bad'
   return (
     <Card title={<span className="flex items-center gap-2"><Gauge size={16} className="text-accent" />Plan score</span>}

@@ -7,12 +7,12 @@ export function Card({ title, subtitle, action, children, className, pad = true 
   return (
     <section className={clsx('bg-surface rounded-xl border border-line shadow-card', className)}>
       {(title || action) && (
-        <header className="flex items-start justify-between gap-3 px-5 pt-4">
-          <div className="min-w-0">
+        <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-5 pt-4">
+          <div className="min-w-0 flex-1 basis-[240px]">
             {title && <h3 className="text-[15px] font-semibold text-ink leading-6">{title}</h3>}
             {subtitle && <p className="text-[13px] text-muted mt-0.5">{subtitle}</p>}
           </div>
-          {action && <div className="shrink-0 flex items-center gap-2">{action}</div>}
+          {action && <div className="flex flex-wrap items-center gap-2 max-w-full">{action}</div>}
         </header>
       )}
       <div className={clsx(pad && 'p-5', pad && (title || action) && 'pt-3')}>{children}</div>

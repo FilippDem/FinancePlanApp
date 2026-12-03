@@ -3,38 +3,79 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { HELP } from '../lib/help'
 import {
   LayoutDashboard, Users, Wallet, Baby, Home, HeartPulse, SlidersHorizontal, LineChart, CalendarRange, Layers,
-  Moon, Sun, LogOut, Check, Loader2, AlertCircle, ArrowLeftRight, Menu, X, ClipboardCheck, Wand2, Receipt, Palmtree, ShieldAlert, MapPin, UserCog, FlaskConical, Scale, Link2, ChevronDown, ChevronUp, HelpCircle, Target, Calculator, Monitor, Server, Sparkles,
+  Moon, Sun, LogOut, Check, Loader2, AlertCircle, ArrowLeftRight, Menu, X, ClipboardCheck, Wand2, Receipt, Palmtree, ShieldAlert, MapPin, UserCog, FlaskConical, Scale, Link2, ChevronDown, ChevronUp, ChevronRight, ChevronLeft, ArrowRight, HelpCircle, Target, Calculator, Monitor, Server, Sparkles,
 } from 'lucide-react'
 import { fiYear } from '../lib/whatifs'
 import { usePlan } from '../lib/store'
 import { api } from '../lib/api'
 import { clsx, money } from '../lib/format'
 import { buildAlerts } from '../pages/Dashboard'
+import { CheckUp } from './CheckUp'
 
-const NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/decisions', label: 'Decision playground', icon: Sparkles },
-  { to: '/goals', label: 'Goals', icon: Target },
-  { to: '/checkins', label: 'Check-ins', icon: ClipboardCheck, badge: true },
-  { to: '/actuals', label: 'Actuals', icon: Receipt },
-  { to: '/accounts', label: 'Linked accounts', icon: Link2 },
-  { group: 'Plan' },
-  { to: '/people', label: 'People & income', icon: Users },
-  { to: '/spending', label: 'Spending', icon: Wallet },
-  { to: '/kids', label: 'Kids', icon: Baby },
-  { to: '/homes', label: 'Homes', icon: Home },
-  { to: '/healthcare', label: 'Healthcare', icon: HeartPulse },
-  { to: '/locations', label: 'Where you live', icon: MapPin },
-  { to: '/ownership', label: 'Who owns what', icon: Scale },
-  { to: '/assumptions', label: 'Assumptions', icon: SlidersHorizontal },
-  { group: 'Analyze' },
-  { to: '/projections', label: 'Projections', icon: LineChart },
-  { to: '/retirement', label: 'Retirement', icon: Palmtree },
-  { to: '/taxes', label: 'Tax planning', icon: Calculator },
-  { to: '/stress', label: 'Stress tests', icon: ShieldAlert },
-  { to: '/timeline', label: 'Life timeline & editor', icon: CalendarRange },
-  { to: '/scenarios', label: 'Scenarios', icon: Layers },
-] as const
+type Item = { to: string; label: string; icon: any; end?: boolean; badge?: boolean; short?: string }
+type Section = { id: string; label?: string; items: Item[] }
+export const SECTIONS: Section[] = [
+  { id: 'top', items: [
+    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/decisions', label: 'Decision playground', icon: Sparkles },
+  ] },
+  { id: 'plan', label: 'Your plan', items: [
+    { to: '/people', label: 'People & income', icon: Users },
+    { to: '/spending', label: 'Spending', icon: Wallet },
+    { to: '/kids', label: 'Kids', icon: Baby },
+    { to: '/homes', label: 'Homes', icon: Home },
+    { to: '/healthcare', label: 'Healthcare', icon: HeartPulse },
+    { to: '/locations', label: 'Where you live', icon: MapPin },
+    { to: '/ownership', label: 'Who owns what', icon: Scale },
+    { to: '/assumptions', label: 'Assumptions', icon: SlidersHorizontal },
+  ] },
+  { id: 'results', label: 'See the results', items: [
+    { to: '/projections', label: 'Projections', icon: LineChart },
+    { to: '/retirement', label: 'Retirement', icon: Palmtree },
+    { to: '/taxes', label: 'Tax planning', icon: Calculator },
+    { to: '/stress', label: 'Stress tests', icon: ShieldAlert },
+    { to: '/timeline', label: 'Life timeline & editor', icon: CalendarRange, short: 'Life timeline' },
+    { to: '/scenarios', label: 'Scenarios', icon: Layers },
+    { to: '/goals', label: 'Goals', icon: Target },
+  ] },
+  { id: 'current', label: 'Keep it current', items: [
+    { to: '/checkins', label: 'Check-ins', icon: ClipboardCheck, badge: true },
+    { to: '/actuals', label: 'Actuals', icon: Receipt },
+    { to: '/accounts', label: 'Linked accounts', icon: Link2 },
+  ] },
+]
+/** The guided order used by the Back / Next bar at the bottom of each page. */
+export const FLOW: Item[] = [...SECTIONS[1].items, SECTIONS[2].items[0], SECTIONS[2].items[1], SECTIONS[2].items[2], SECTIONS[2].items[3],
+  SECTIONS[0].items[1], SECTIONS[2].items[6], SECTIONS[2].items[4], SECTIONS[2].items[5], ...SECTIONS[3].items]
+
+// pages count as done once they hold data, or once you've looked at them (remembered per household in this browser)
+const visitedKey = (hid?: string) => `fp_visited_${hid || 'x'}`
+export function useVisited(hid?: string): [Set<string>, (p: string) => void] {
+  const [v, setV] = useState<Set<string>>(() => { try { return new Set(JSON.parse(localStorage.getItem(visitedKey(hid)) || '[]')) } catch { return new Set() } })
+  useEffect(() => { try { setV(new Set(JSON.parse(localStorage.getItem(visitedKey(hid)) || '[]'))) } catch { /* */ } }, [hid])
+  const mark = (p: string) => setV(prev => {
+    if (prev.has(p)) return prev
+    const n = new Set(prev); n.add(p)
+    try { localStorage.setItem(visitedKey(hid), JSON.stringify([...n])) } catch { /* */ }
+    return n
+  })
+  return [v, mark]
+}
+const sum = (o: any) => Object.values(o || {}).reduce((a: number, b: any) => a + (+b || 0), 0)
+export function pageDone(to: string, plan: any, ck: any, visited: Set<string>): boolean {
+  const seen = visited.has(to)
+  switch (to) {
+    case '/people': return !!plan.parent1_name && (plan.parentX_income > 0 || plan.parentX_retirement_age <= plan.parentX_age) && (plan.parentX_net_worth > 0 || plan.parentY_net_worth > 0)
+    case '/spending': return sum(plan.parentX_expenses) > 0 && sum(plan.family_shared_expenses) > 0   // same test as the plan-completion check
+    case '/kids': return (plan.children_list || []).length > 0 || seen
+    case '/homes': return (plan.houses || []).length > 0 || (plan.family_shared_expenses?.['Mortgage/Rent'] || 0) > 0
+    case '/healthcare': return (plan.health_insurances || []).length > 0 || seen
+    case '/goals': return (plan.goals || []).length > 0
+    case '/checkins': return (ck?.checkins || []).length > 0
+    case '/decisions': return (plan.whatifs || []).length > 0 || seen
+    default: return seen
+  }
+}
 
 export function useDarkMode(): [boolean, (v: boolean) => void] {
   const [dark, setDark] = useState(() => {
@@ -53,7 +94,7 @@ function SaveIndicator({ onDark }: { onDark?: boolean }) {
   const time = lastSaved ? new Date(lastSaved).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''
   return (
     <span className={clsx('flex items-center gap-1.5 text-[12.5px]', onDark ? 'text-white/85' : 'text-muted')}>
-      {saveState === 'saved' && <><Check size={14} className={onDark ? 'text-emerald-300' : 'text-good'} /> Saved {time && `· ${time}`}</>}
+      {saveState === 'saved' && <><Check size={14} className={onDark ? 'text-emerald-300' : 'text-good'} /> Saved<span className="hidden sm:inline">{time && ` · ${time}`}</span></>}
       {(saveState === 'dirty' || saveState === 'saving') && <><Loader2 size={14} className="animate-spin" /> Saving…</>}
       {saveState === 'error' && <><AlertCircle size={14} className={onDark ? 'text-red-200' : 'text-bad'} /> Not saved — retrying on next change</>}
     </span>
@@ -95,8 +136,15 @@ export function Shell({ me, children }: { me: any; children: React.ReactNode }) 
   const [dark, setDark] = useDarkMode()
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
-  const { household, ck } = usePlan()
+  const { household, ck, plan } = usePlan()
+  const loc = useLocation()
   const initials = (me.email || '?').slice(0, 1).toUpperCase()
+  const [visited, markVisited] = useVisited(household?.id)
+  useEffect(() => { markVisited(loc.pathname) }, [loc.pathname, household?.id])
+  const [menu, setMenu] = useState(false)
+  const [collapsed, setCollapsed] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('fp_nav_collapsed') || '[]') } catch { return [] } })
+  useEffect(() => { try { localStorage.setItem('fp_nav_collapsed', JSON.stringify(collapsed)) } catch { /* */ } }, [collapsed])
+  const toggleSec = (id: string) => setCollapsed(c => (c.includes(id) ? c.filter(x => x !== id) : [...c, id]))
 
   const sidebar = (
     <nav className="flex flex-col h-full">
@@ -109,41 +157,54 @@ export function Shell({ me, children }: { me: any; children: React.ReactNode }) 
           <div className="text-[11.5px] text-muted truncate max-w-[150px]">{household?.name}</div>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto px-2.5 pb-4">
+      <div className="flex-1 overflow-y-auto px-2.5 pb-3">
         <FICard onOpen={() => { nav('/decisions'); setOpen(false) }} />
-        {NAV.map((n: any, i) => n.group
-          ? <div key={i} className="px-2.5 pt-5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{n.group}</div>
-          : (
-            <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)}
-              className={({ isActive }) => clsx('flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[14px] font-medium transition-colors',
-                isActive ? 'bg-accentSoft text-accent' : 'text-ink2 hover:bg-sunken hover:text-ink')}>
-              <n.icon size={17} strokeWidth={1.9} />{n.label}
-              {n.badge && ck?.due && <span className="ml-auto text-[11px] font-semibold bg-accent text-white rounded-full px-1.5 py-0.5">Due</span>}
-            </NavLink>
-          ))}
+        {SECTIONS.map(sec => {
+          const done = sec.items.filter(it => pageDone(it.to, plan, ck, visited)).length
+          const closed = sec.label && collapsed.includes(sec.id) && !sec.items.some(it => it.to === loc.pathname)
+          return (
+            <div key={sec.id} className={sec.label ? 'mt-3' : ''}>
+              {sec.label && <button onClick={() => toggleSec(sec.id)} className="w-full flex items-center gap-1 px-2.5 h-7 text-[11px] font-semibold uppercase tracking-wider text-muted hover:text-ink2">
+                {closed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}{sec.label}
+                <span className={clsx('ml-auto tnum normal-case tracking-normal font-medium', done === sec.items.length ? 'text-good' : '')}>{done}/{sec.items.length}</span></button>}
+              {!closed && sec.items.map(n => {
+                const ok = pageDone(n.to, plan, ck, visited)
+                return (
+                  <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)}
+                    className={({ isActive }) => clsx('flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-[13.5px] font-medium transition-colors',
+                      isActive ? 'bg-accentSoft text-accent' : 'text-ink2 hover:bg-sunken hover:text-ink')}>
+                    <n.icon size={16} strokeWidth={1.9} /><span className="truncate">{n.short || n.label}</span>
+                    {n.badge && ck?.due ? <span className="ml-auto text-[11px] font-semibold bg-accent text-white rounded-full px-1.5 py-0.5">Due</span>
+                      : sec.label && <span className={clsx('ml-auto w-4 h-4 rounded-full flex items-center justify-center shrink-0', ok ? 'bg-good text-white' : 'border border-line')}
+                        title={ok ? 'Done' : 'Not filled in or visited yet'}>{ok && <Check size={11} strokeWidth={3} />}</span>}
+                  </NavLink>)
+              })}
+            </div>)
+        })}
+        <button onClick={() => { const all = SECTIONS.filter(x => x.label).map(x => x.id); const allClosed = all.every(id => collapsed.includes(id)); setCollapsed(allClosed ? [] : all) }}
+          className="mt-2 px-2.5 text-[11.5px] text-muted hover:text-ink2">{SECTIONS.filter(x => x.label).every(x => collapsed.includes(x.id)) ? 'Expand all' : 'Collapse all'}</button>
         <QuickSummary />
       </div>
-      <div className="border-t border-line p-2.5 space-y-0.5">
+      <div className="border-t border-line p-2 space-y-0.5 relative">
         <DesktopConnection />
-        <button onClick={() => setDark(!dark)} className="w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[14px] text-ink2 hover:bg-sunken">
-          {dark ? <Sun size={17} /> : <Moon size={17} />}{dark ? 'Light mode' : 'Dark mode'}
-        </button>
-        <button onClick={() => nav('/setup')} className="w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[14px] text-ink2 hover:bg-sunken">
-          <Wand2 size={17} />Guided setup
-        </button>
-        <button onClick={() => { nav('/household'); setOpen(false) }} className="w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[14px] text-ink2 hover:bg-sunken">
-          <UserCog size={17} />Household & members
-        </button>
-        <button onClick={() => nav('/households')} className="w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[14px] text-ink2 hover:bg-sunken">
-          <ArrowLeftRight size={17} />Switch household
-        </button>
-        <div className="flex items-center gap-2.5 px-2.5 pt-2">
+        <button onClick={() => setMenu(!menu)} className="w-full flex items-center gap-2.5 px-2 h-10 rounded-lg hover:bg-sunken text-left" aria-label="Account and settings">
           <div className="w-7 h-7 rounded-full bg-sunken border border-line text-[12px] font-semibold flex items-center justify-center">{initials}</div>
-          <div className="text-[12.5px] text-ink2 truncate flex-1">{me.email}</div>
-          {!me.cloudflare && (
-            <button title="Sign out" onClick={async () => { await api.logout(); location.href = '/' }} className="p-1.5 rounded-md hover:bg-sunken text-muted"><LogOut size={15} /></button>
-          )}
-        </div>
+          <div className="min-w-0 flex-1 leading-tight"><div className="text-[12.5px] text-ink truncate">{me.email}</div>
+            <div className="text-[11px] text-muted">Settings & household</div></div>
+          <ChevronUp size={14} className={clsx('text-muted transition-transform', !menu && 'rotate-180')} />
+        </button>
+        {menu && <>
+          <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />
+          <div className="absolute left-2 right-2 bottom-[calc(100%-4px)] z-50 rounded-xl border border-line bg-surface shadow-2xl p-1">
+            {[
+              { icon: dark ? Sun : Moon, label: dark ? 'Light mode' : 'Dark mode', fn: () => setDark(!dark) },
+              { icon: Wand2, label: 'Guided setup', fn: () => nav('/setup') },
+              { icon: UserCog, label: 'Household & members', fn: () => nav('/household') },
+              { icon: ArrowLeftRight, label: 'Switch household', fn: () => nav('/households') },
+              ...(!me.cloudflare ? [{ icon: LogOut, label: 'Sign out', fn: async () => { await api.logout(); location.href = '/' } }] : []),
+            ].map(m => <button key={m.label} onClick={() => { setMenu(false); setOpen(false); m.fn() }}
+              className="w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-[13.5px] text-ink2 hover:bg-sunken hover:text-ink"><m.icon size={16} />{m.label}</button>)}
+          </div></>}
       </div>
     </nav>
   )
@@ -173,7 +234,11 @@ export function Shell({ me, children }: { me: any; children: React.ReactNode }) 
           <HelpButton onDark />
           <SaveIndicator onDark />
         </header>
-        <main className="px-4 sm:px-8 py-6 max-w-[1280px] mx-auto">{children}</main>
+        <main className="px-4 sm:px-8 py-6 max-w-[1280px] mx-auto">
+          <CheckUp />
+          {children}
+          <StepFooter />
+        </main>
       </div>
     </div>
   )
@@ -254,4 +319,27 @@ function FICard({ onOpen }: { onOpen: () => void }) {
         <div><div className="text-muted">Debts</div><div className="tnum font-semibold text-bad">{money(debts)}</div></div>
       </div>
     </button>)
+}
+
+
+/** FinP4l-style bar at the bottom of each page: Back · Step n of N · Next, through the plan in a sensible order. */
+function StepFooter() {
+  const loc = useLocation()
+  const nav = useNavigate()
+  const { single } = usePlan()
+  const flow = FLOW.filter(f => !(single && f.to === '/ownership'))
+  const i = flow.findIndex(f => f.to === loc.pathname)
+  if (i < 0) return null
+  const prev = flow[i - 1], next = flow[i + 1]
+  const go = (to: string) => { nav(to); window.scrollTo({ top: 0 }) }
+  return (
+    <div className="sticky bottom-0 z-20 mt-8 -mx-4 sm:-mx-8 px-4 sm:px-8 py-2.5 border-t border-line bg-bg/90 backdrop-blur flex items-center gap-3">
+      {prev ? <button onClick={() => go(prev.to)} className="inline-flex items-center gap-1 h-9 px-3 rounded-lg text-[13.5px] text-ink2 hover:bg-sunken">
+        <ChevronLeft size={16} /><span className="hidden sm:inline">{prev.short || prev.label}</span><span className="sm:hidden">Back</span></button>
+        : <button onClick={() => go('/')} className="inline-flex items-center gap-1 h-9 px-3 rounded-lg text-[13.5px] text-ink2 hover:bg-sunken"><ChevronLeft size={16} />Dashboard</button>}
+      <span className="flex-1 text-center text-[12.5px] text-muted">Step {i + 1} of {flow.length}</span>
+      {next ? <button onClick={() => go(next.to)} className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-accent text-white text-[13.5px] font-semibold shadow-sm hover:brightness-110">
+        {next.short || next.label}<ArrowRight size={15} /></button>
+        : <button onClick={() => go('/')} className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-accent text-white text-[13.5px] font-semibold">Back to dashboard<ArrowRight size={15} /></button>}
+    </div>)
 }

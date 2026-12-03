@@ -2,8 +2,8 @@
  *  does to retirement, success odds, taxes and money left. Modelled on FinP4l's what-if scenarios. Decisions live in
  *  plan.whatifs and only change the plan when you choose "Make it part of my plan". */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Plus, MoreHorizontal, Search, X, GripVertical, Undo2, Save, Wand2, Power, Pencil, Copy, Trash2, CheckCircle2, Sparkles, Layers } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Plus, MoreHorizontal, Search, X, GripVertical, Undo2, Save, Wand2, Power, Pencil, Copy, Trash2, CheckCircle2, Sparkles, Layers, TrendingUp, Loader2, ChevronDown } from 'lucide-react'
 import { usePlan } from '../lib/store'
 import { api } from '../lib/api'
 import { clsx, money, pct } from '../lib/format'
@@ -183,6 +183,62 @@ export function DecisionPlayground() {
     } finally { setFinding(false) }
   }
 
+  // ── links from the Check-Up and elsewhere: /decisions?add=<decision> ──
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    const key = params.get('add')
+    if (!key || !DEF[key]) return
+    setParams({}, { replace: true })
+    if (key === 'retire_earlier') { findEarliest(); return }
+    if (!list.some(w => w.key === key)) add(key)
+  }, [])
+
+  // ── "Improve" (FinP4l): for one number, test the decisions that usually help and rank them by what they really do ──
+  type Metric = 'retire' | 'fi' | 'success' | 'tax' | 'end'
+  const [improve, setImprove] = useState<Metric | null>(null)
+  const [ideas, setIdeas] = useState<{ key: string; gain: number; text: string }[] | null>(null)
+  const CAND: Record<Metric, string[]> = {
+    retire: ['spend_less', 'simplify', 'freelance', 'max_401k', 'cut_subs', 'move_down', 'rental'],
+    fi: ['spend_less', 'simplify', 'freelance', 'max_401k', 'raise', 'cut_subs', 'rental'],
+    success: ['work_longer', 'spend_less', 'ss_delay', 'simplify', 'freelance', 'move_down'],
+    tax: ['roth_ladder', 'max_401k', 'roth_ira', 'move_down', 'rural', 'ss_delay'],
+    end: ['work_longer', 'spend_less', 'ss_delay', 'max_401k', 'rental', 'simplify', 'freelance'],
+  }
+  const seqImp = useRef(0)
+  useEffect(() => {
+    if (!improve) return
+    const s = ++seqImp.current
+    setIdeas(null)
+    ;(async () => {
+      const keys = CAND[improve].filter(k => DEF[k] && !DEF[k].available?.(plan, c) && !list.some(w => w.on && w.key === k))
+      const endOf = (r: any) => { const l = r.rows[r.rows.length - 1]; return l.net_worth / l.infl_index }
+      const earliest = async (l: WhatIf[]) => {
+        const ok = async (y: number) => { const r = await api.project(applyAll(plan, withRetire(l, y), lens)); return !r.rows.some((x: any) => x.year >= y && x.investable < 0) }
+        let lo = c.cy, hi = Math.min(c.last, c.retYear + 12)
+        if (!(await ok(hi))) return hi + 1
+        while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (await ok(mid)) hi = mid; else lo = mid + 1 }
+        return lo
+      }
+      const measure = async (l: WhatIf[]): Promise<number> => {
+        if (improve === 'retire') return -(await earliest(l))
+        if (improve === 'success') return (await api.monteCarlo(applyAll(plan, l, lens), 300, true)).success_rate * 100
+        const r = await api.project(applyAll(plan, l, lens))
+        if (improve === 'fi') { const y = fiYear(r.rows); return y ? -y : -9999 }
+        if (improve === 'tax') return -r.summary.lifetime_taxes
+        return endOf(r)
+      }
+      const base = await measure(list)
+      const res = await Promise.all(keys.map(async k => ({ key: k, v: await measure([...list, create(plan, k)]) })))
+      if (s !== seqImp.current) return
+      const fmt = (g: number) => improve === 'retire' ? `Retire ${g} yr earlier` : improve === 'fi' ? `Work optional ${g} yr sooner`
+        : improve === 'success' ? `+${g.toFixed(0)} pts chance of success` : improve === 'tax' ? `${money(g)} less tax` : `${money(g, { sign: true })} at the end`
+      setIdeas(res.map(r => ({ key: r.key, gain: r.v - base, text: fmt(r.v - base) }))
+        .filter(r => (improve === 'retire' || improve === 'fi') ? r.gain >= 1 : improve === 'success' ? r.gain >= 1 : r.gain >= 1000)
+        .sort((a, b) => b.gain - a.gain).slice(0, 5))
+    })().catch(() => s === seqImp.current && setIdeas([]))
+  }, [improve, listKey])
+  const METRIC_LABEL: Record<Metric, string> = { retire: 'when you can retire', fi: 'when work becomes optional', success: 'your chance of success', tax: 'lifetime taxes', end: 'money left at the end' }
+
   // ── drag a new decision from the palette onto the chart ──
   const chart = useRef<ChartHandle>(null)
   const [ghost, setGhost] = useState<{ key: string; x: number; y: number; year: number | null } | null>(null)
@@ -298,13 +354,33 @@ export function DecisionPlayground() {
 
         {/* KPI strip */}
         {k && <div className="grid grid-cols-2 md:grid-cols-5 border-t border-line">
-          <Kpi label="Retire" value={ageOf(k.retS)} sub={String(k.retS)} delta={k.retS - k.retB} unit="yr" goodWhen="down" show={onCount > 0} />
+          <Kpi label="Retire" value={ageOf(k.retS)} sub={String(k.retS)} delta={k.retS - k.retB} unit="yr" goodWhen="down" show={onCount > 0}
+            active={improve === 'retire'} onImprove={() => setImprove(improve === 'retire' ? null : 'retire')} />
           <Kpi label="Work optional" value={k.fiS ? ageOf(k.fiS) : 'Not reached'} sub={k.fiS ? `${k.fiS} · 25× spending saved` : 'savings never cover 25× spending'}
-            delta={k.fiS && k.fiB ? k.fiS - k.fiB : null} unit="yr" goodWhen="down" show={onCount > 0} />
-          <Kpi label="Chance of success" value={mcs ? pct(mcs.scen, 0) : '…'} sub="400 Monte Carlo runs" delta={mcs ? (mcs.scen - mcs.base) * 100 : null} unit="pts" goodWhen="up" show={onCount > 0} />
-          <Kpi label="Lifetime taxes" value={money(k.taxS)} sub="today's $" delta={k.taxS - k.taxB} unit="$" goodWhen="down" show={onCount > 0} />
+            delta={k.fiS && k.fiB ? k.fiS - k.fiB : null} unit="yr" goodWhen="down" show={onCount > 0}
+            active={improve === 'fi'} onImprove={() => setImprove(improve === 'fi' ? null : 'fi')} />
+          <Kpi label="Chance of success" value={mcs ? pct(mcs.scen, 0) : '…'} sub="400 Monte Carlo runs" delta={mcs ? (mcs.scen - mcs.base) * 100 : null} unit="pts" goodWhen="up" show={onCount > 0}
+            active={improve === 'success'} onImprove={() => setImprove(improve === 'success' ? null : 'success')} />
+          <Kpi label="Lifetime taxes" value={money(k.taxS)} sub="today's $" delta={k.taxS - k.taxB} unit="$" goodWhen="down" show={onCount > 0}
+            active={improve === 'tax'} onImprove={() => setImprove(improve === 'tax' ? null : 'tax')} />
           <Kpi label="Money left at the end" value={money(k.endS)} sub={k.depS ? `runs out ${k.depS} (${ageOf(k.depS)})` : 'never runs out'} tone={k.depS ? 'bad' : undefined}
-            delta={k.endS - k.endB} unit="$" goodWhen="up" show={onCount > 0} />
+            delta={k.endS - k.endB} unit="$" goodWhen="up" show={onCount > 0}
+            active={improve === 'end'} onImprove={() => setImprove(improve === 'end' ? null : 'end')} />
+        </div>}
+        {improve && <div className="border-t border-line bg-accentSoft/30 px-5 py-3">
+          <div className="flex items-center gap-2 text-[13.5px] font-semibold mb-2"><TrendingUp size={15} className="text-accent" />Ways to improve {METRIC_LABEL[improve]}
+            <span className="text-[12px] font-normal text-muted">each one tested on top of the decisions you have on</span>
+            <button onClick={() => setImprove(null)} className="ml-auto p-1 rounded hover:bg-sunken text-muted" aria-label="Close"><X size={15} /></button></div>
+          {!ideas ? <div className="flex items-center gap-2 text-[13px] text-muted py-2"><Loader2 size={14} className="animate-spin" />Testing ideas…</div>
+            : !ideas.length ? <div className="text-[13px] text-muted py-1">None of the usual decisions help here — your plan is already in good shape on this one, or try the catalog.</div>
+            : <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">{ideas.map(i => (
+              <div key={i.key} className="flex items-center gap-2.5 rounded-lg border border-line bg-surface px-3 py-2">
+                <span className="text-[18px]">{DEF[i.key].emoji}</span>
+                <div className="flex-1 min-w-0"><div className="text-[13px] font-medium truncate">{DEF[i.key].label}</div>
+                  <div className="text-[12px] text-good font-semibold">{i.text}</div>
+                  <div className="text-[11.5px] text-muted truncate" title={amountText(create(plan, i.key))}>{amountText(create(plan, i.key)) || whenText(plan, create(plan, i.key))}</div></div>
+                <Button size="sm" onClick={() => { add(i.key); if (improve === 'retire') setTimeout(() => flash(`Added “${DEF[i.key].label}”. Press Find earliest retirement to move your retirement date.`), 50) }}><Plus size={13} />Add</Button>
+              </div>))}</div>}
         </div>}
         {k && <PlanInWords k={k} onCount={onCount} list={list} impact={impact} ageOf={ageOf} />}
       </section>
@@ -344,8 +420,8 @@ function MenuItem({ icon: Icon, children, onClick, disabled, danger, title }: { 
     <Icon size={14} />{children}</button>
 }
 
-function Kpi({ label, value, sub, delta, unit, goodWhen, show, tone }:
-  { label: string; value: string; sub: string; delta: number | null; unit: 'yr' | '$' | 'pts'; goodWhen: 'up' | 'down'; show: boolean; tone?: 'bad' }) {
+function Kpi({ label, value, sub, delta, unit, goodWhen, show, tone, onImprove, active }:
+  { label: string; value: string; sub: string; delta: number | null; unit: 'yr' | '$' | 'pts'; goodWhen: 'up' | 'down'; show: boolean; tone?: 'bad'; onImprove?: () => void; active?: boolean }) {
   const d = delta ?? 0
   const sig = unit === '$' ? Math.abs(d) >= 1000 : unit === 'pts' ? Math.abs(d) >= 1 : d !== 0
   const good = goodWhen === 'up' ? d > 0 : d < 0
@@ -357,6 +433,8 @@ function Kpi({ label, value, sub, delta, unit, goodWhen, show, tone }:
       <div className="text-[12px] text-muted mt-0.5">{sub}</div>
       {show && delta != null && <div className={clsx('text-[12.5px] font-semibold mt-1 tnum', !sig ? 'text-muted' : good ? 'text-good' : 'text-bad')}>
         {sig ? `${txt} vs plan` : 'same as plan'}</div>}
+      {onImprove && <button onClick={onImprove} className={clsx('mt-1.5 inline-flex items-center gap-0.5 text-[12px] font-semibold rounded-full px-2 h-6',
+        active ? 'bg-accent text-white' : 'text-accent hover:bg-accentSoft')}>Improve<ChevronDown size={12} className={clsx('transition-transform', active && 'rotate-180')} /></button>}
     </div>)
 }
 
